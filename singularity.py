@@ -16,19 +16,19 @@ PANEL_W = 350
 SIM_W = WIN_W - PANEL_W           
 FPS = 60
 
-C_BG = (8, 9, 13)                 
-C_GRID = (19, 22, 31)            
-C_GRID_AXIS = (38, 44, 62)       
-C_PANEL = (13, 15, 22)           
-C_PANEL_EDGE = (34, 38, 54)      
-C_TEXT = (205, 212, 230)         
-C_DIM = (105, 114, 140)           
-C_ACCENT = (0, 229, 255)          
-C_ACCENT2 = (255, 61, 154)        
-C_GOOD = (80, 255, 160)         
-C_WARN = (255, 170, 60)        
-C_POS = (255, 85, 95)           
-C_NEG = (80, 145, 255)            
+C_BG = (0, 0, 0)                 
+C_GRID = (22, 22, 22)            
+C_GRID_AXIS = (58, 58, 58)       
+C_PANEL = (10, 10, 10)           
+C_PANEL_EDGE = (42, 42, 42)      
+C_TEXT = (244, 244, 244)         
+C_DIM = (156, 156, 156)           
+C_ACCENT = (255, 255, 255)          
+C_ACCENT2 = (190, 190, 190)        
+C_GOOD = (255, 255, 255)         
+C_WARN = (160, 160, 160)        
+C_POS = (255, 255, 255)           
+C_NEG = (130, 130, 130)            
 
 BODY_PIXEL_PADDING = 4
 
@@ -53,7 +53,7 @@ def fmt_num(v):
 
 def random_color():
     c = pygame.Color(0, 0, 0)
-    c.hsva = (random.randint(0, 359), 65, 100, 100)
+    c.hsva = (0, 0, random.randint(45, 100), 100)
     return (c.r, c.g, c.b)
 
 def draw_arrow(surf, color, start, end, width=2):
@@ -454,9 +454,9 @@ class Toggle:
         blit_text(surf, fonts.norm, self.label, (self.rect.x, self.rect.y + 4),
                   C_TEXT if on else C_DIM)
         sw = pygame.Rect(self.rect.right - 38, self.rect.y + 4, 34, 16)
-        pygame.draw.rect(surf, C_ACCENT if on else (44, 49, 68), sw, border_radius=8)
+        pygame.draw.rect(surf, C_ACCENT if on else (48, 48, 48), sw, border_radius=8)
         kx = sw.right - 8 if on else sw.x + 8
-        pygame.draw.circle(surf, (240, 248, 255), (kx, sw.centery), 6)
+        pygame.draw.circle(surf, (255, 255, 255), (kx, sw.centery), 6)
 
 
 class Slider:
@@ -514,10 +514,10 @@ class Slider:
         blit_text(surf, fonts.norm, self.fmt(self.get()),
                   (self.rect.right, self.rect.y + 2), C_ACCENT, right=True)
         tr = self.track()
-        pygame.draw.rect(surf, (36, 41, 58), tr, border_radius=3)
+        pygame.draw.rect(surf, (38, 38, 38), tr, border_radius=3)
         fill = pygame.Rect(tr.x, tr.y, int(tr.w * self._t()), tr.h)
         pygame.draw.rect(surf, C_ACCENT, fill, border_radius=3)
-        pygame.draw.circle(surf, (240, 248, 255), (fill.right, tr.centery), 7)
+        pygame.draw.circle(surf, (255, 255, 255), (fill.right, tr.centery), 7)
 
 
 class ButtonRow:
@@ -546,7 +546,7 @@ class ButtonRow:
         mouse = pygame.mouse.get_pos()
         for (label, cb), r in zip(self.items, self._rects()):
             hot = r.collidepoint(mouse)
-            pygame.draw.rect(surf, (28, 33, 48) if not hot else (36, 44, 66), r, border_radius=6)
+            pygame.draw.rect(surf, (20, 20, 20) if not hot else (44, 44, 44), r, border_radius=6)
             pygame.draw.rect(surf, C_ACCENT if hot else C_PANEL_EDGE, r, 1, border_radius=6)
             img = fonts.norm.render(label, True, C_TEXT)
             surf.blit(img, img.get_rect(center=r.center))
@@ -624,7 +624,7 @@ class TextBox:
 
     def draw(self, surf, fonts):
         r = self.rect.inflate(0, -6)
-        pygame.draw.rect(surf, (20, 24, 36), r, border_radius=6)
+        pygame.draw.rect(surf, (16, 16, 16), r, border_radius=6)
         pygame.draw.rect(surf, C_ACCENT if self.focused else C_PANEL_EDGE, r, 1, border_radius=6)
         shown = self.text[-32:] + ("|" if self.focused else "")
         blit_text(surf, fonts.norm, shown if (self.text or self.focused) else self.placeholder,
@@ -686,11 +686,11 @@ class Panel:
 
         blit_text(surf, f.small, "K E R S H A W   I N D U S T R I E S", (SIM_W + 16, 12), C_ACCENT2)
         blit_text(surf, f.huge, "SINGULARITY", (SIM_W + 16, 28), C_ACCENT)
-        blit_text(surf, f.small, "physics engine  |  v1.0", (SIM_W + 16, 58), C_DIM)
+        blit_text(surf, f.small, "physics engine  |  v1.1", (SIM_W + 16, 58), C_DIM)
 
         for i, (name, r) in enumerate(zip(self.names, self.tab_rects())):
             on = i == self.active
-            pygame.draw.rect(surf, (26, 32, 48) if on else (17, 19, 28), r, border_radius=5)
+            pygame.draw.rect(surf, (34, 34, 34) if on else (12, 12, 12), r, border_radius=5)
             pygame.draw.rect(surf, C_ACCENT if on else C_PANEL_EDGE, r, 1, border_radius=5)
             img = f.small.render(name, True, C_ACCENT if on else C_DIM)
             surf.blit(img, img.get_rect(center=r.center))
@@ -949,7 +949,7 @@ class App:
         w.substeps = 10
         cx, cy = w.W / 2, w.H / 2
         M, star_r = 300.0, 0.9
-        star = w.add(Body(cx, cy, self._spec(M, star_r), color=(255, 214, 90)))
+        star = w.add(Body(cx, cy, self._spec(M, star_r), color=(255, 255, 255)))
         px_sum = py_sum = 0.0
         for r, m, rad in [(3.5, 1.0, 0.25), (5.5, 2.0, 0.3), (7.5, 1.5, 0.35), (10.0, 3.0, 0.45)]:
             ang = random.uniform(0, math.tau)
@@ -1231,7 +1231,7 @@ class App:
         if w.walls:                                   
             x0, y0 = cam.to_screen(0, w.H)
             x1, y1 = cam.to_screen(w.W, 0)
-            pygame.draw.rect(surf, (45, 140, 170), pygame.Rect(x0, y0, x1 - x0, y1 - y0), 2)
+            pygame.draw.rect(surf, (200, 200, 200), pygame.Rect(x0, y0, x1 - x0, y1 - y0), 2)
 
         if self.show_trails:
             for b in w.bodies:
